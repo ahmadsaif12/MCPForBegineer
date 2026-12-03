@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My AI Chatbot</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>✦ Nova AI</h2>
+
+        <button id="newChat">+ New Chat</button>
+
+        <h4>CHAT HISTORY</h4>
+        <div id="chatHistory"></div>
+    </aside>
+
+    <!-- Main Chat -->
+    <main class="main">
+
+        <header class="topbar">
+            <h3>AI Assistant</h3>
+            <span>Qwen AI</span>
+        </header>
+
+        <section id="chatMessages">
+
+            <div class="welcome">
+                <h1>How can I help you?</h1>
+                <p>Ask anything. Learn something new.</p>
+            </div>
+
+        </section>
+
+        <!-- Input -->
+        <form id="chatForm">
+            <textarea
+                id="messageInput"
+                placeholder="Message Nova AI..."
+                rows="1"
+                required></textarea>
+
+            <button type="submit">↑</button>
+        </form>
+
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+
+</body>
+</html>

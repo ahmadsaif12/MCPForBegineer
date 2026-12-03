@@ -1,0 +1,138 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #0b0d12;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.app {
+    display: flex;
+    height: 100vh;
+}
+
+/* Sidebar */
+
+.sidebar {
+    width: 260px;
+    background: #11141c;
+    padding: 22px;
+    border-right: 1px solid #252a36;
+}
+
+.sidebar h2 {
+    margin-bottom: 30px;
+}
+
+.sidebar button {
+    width: 100%;
+    padding: 12px;
+    background: #27223e;
+    color: white;
+    border: 1px solid #494064;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.sidebar h4 {
+    margin-top: 30px;
+    margin-bottom: 15px;
+    color: #888;
+    font-size: 12px;
+}
+
+/* Main */
+
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    padding: 20px;
+    border-bottom: 1px solid #252a36;
+    display: flex;
+    justify-content: space-between;
+}
+
+.topbar span {
+    color: #a99cff;
+}
+
+/* Chat messages */
+
+#chatMessages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 30px;
+}
+
+.welcome {
+    text-align: center;
+    margin-top: 15vh;
+}
+
+.welcome h1 {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.welcome p {
+    color: #888;
+}
+
+.message {
+    max-width: 750px;
+    margin: 18px auto;
+    padding: 15px;
+    border-radius: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.user {
+    background: #25213a;
+}
+
+.assistant {
+    background: #151a24;
+}
+
+/* Input */
+
+#chatForm {
+    display: flex;
+    gap: 10px;
+    max-width: 800px;
+    width: 90%;
+    margin: 15px auto 25px;
+    padding: 12px;
+    background: #171b25;
+    border: 1px solid #343b4b;
+    border-radius: 14px;
+}
+
+#messageInput {
+    flex: 1;
+    background: transparent;
+    color: white;
+    border: none;
+    outline: none;
+    resize: none;
+    padding: 10px;
+}
+
+#chatForm button {
+    width: 42px;
+    border: none;
+    border-radius: 10px;
+    background: #9b8cff;
+    font-size: 22px;
+    cursor: pointer;
+}
