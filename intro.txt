@@ -1,0 +1,24 @@
+What is MCP ?
+> MCP Stands for model context protocol .
+> MCP is a standard way for AI applications to connect with External tools , databases, files and APIs.
+
+for example :
+   imagine you have an AI assistant . it can answer questions, but it cannot automatically access your database or perform calculations unless you give it way to do so.
+
+> MCP provides a standard way to connect those capabilities. 
+
+> Real Life example:
+    imagine asking with an AI:
+     "Calculate 100 + 200 ."
+      without a calculator tool, the AI generates the answer itself.
+      with MCP , the AI can tell a calculator tool and recieve the result.
+
+      Flow :
+      AI (understands your request) =>>> MCP Client(connects Ai to MCP tools)=>>>MCP Server(provides calculator, db , api tools)=>>>calculator(300)
+
+
+>>Components :>
+   1. MCP host => applications where AI runs
+   2. MCP Client => connects the host to MCP Server
+   3. MCP Server => provides tools and resources
+   
