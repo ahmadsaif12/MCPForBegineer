@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather MCP</title>
+  <meta name="description" content="An AI weather almanac powered by MCP, OpenWeatherMap and OpenRouter.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='24' fill='none' stroke='%23131a20' stroke-width='6'/><g stroke='%23131a20' stroke-width='6'><path d='M50 8v12M50 80v12M8 50h12M80 50h12'/></g></svg>">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ── Sidebar ─────────────────────────────────────────── -->
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <circle cx="24" cy="24" r="8.5"/>
+            <path d="M24 5v5.5M24 37.5V43M5 24h5.5M37.5 24H43M10.6 10.6l3.9 3.9M33.5 33.5l3.9 3.9M37.4 10.6l-3.9 3.9M14.5 33.5l-3.9 3.9"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Weather MCP</h1>
+        </div>
+        <button class="icon-btn sidebar-close" id="sidebar-close" type="button" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <button class="btn btn-primary btn-block new-chat-btn" id="new-chat-btn" type="button">
+        <span aria-hidden="true">＋</span> New chat
+      </button>
+
+      <nav class="sidebar-section" aria-label="Recent conversations">
+        <div class="section-head">
+          <h2><span class="section-index">01</span> Recent</h2>
+        </div>
+        <ul class="conversation-list" id="conversation-list"></ul>
+      </nav>
+
+      <section class="sidebar-section">
+        <div class="section-head">
+          <h2><span class="section-index">02</span> Cities</h2>
+          <button class="icon-btn" id="add-city-btn" type="button" title="Save the city currently shown" aria-label="Save current city">＋</button>
+        </div>
+        <ul class="saved-city-list" id="saved-city-list"></ul>
+      </section>
+
+      <section class="sidebar-section settings-section">
+        <div class="section-head">
+          <h2><span class="section-index">03</span> Settings</h2>
+        </div>
+        <label class="field" for="units-select">
+          <span>Units</span>
+          <select id="units-select">
+            <option value="metric">Metric · °C / m·s⁻¹</option>
+            <option value="imperial">Imperial · °F / mph</option>
+            <option value="standard">Standard · K</option>
+          </select>
+        </label>
+        <button class="btn btn-ghost btn-block" id="clear-data-btn" type="button">Clear local data</button>
+      </section>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <!-- ── Main ────────────────────────────────────────────── -->
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu">☰</button>
+        <div class="topbar-title">
+          <p class="eyebrow">Live bulletin</p>
+          <h2>Weather dashboard</h2>
+          <p>OpenWeatherMap data · MCP tools · OpenRouter answers</p>
+        </div>
+        <form class="search-form" id="city-search-form" role="search">
+          <input id="city-search-input" type="search" placeholder="Search a city…" autocomplete="off" aria-label="Search a city" maxlength="120">
+          <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+      </header>
+
+      <div class="content-grid">
+        <!-- ── Weather column ──────────────────────────────── -->
+        <section class="weather-column" aria-label="Weather dashboard">
+          <div class="welcome card" id="welcome-card">
+            <div class="welcome-copy">
+              <p class="eyebrow">Almanac · Issue 01</p>
+              <h2>Ask about the weather anywhere in the world.</h2>
+              <p class="muted">Search a city above or chat with the desk. Every number is fetched live through the MCP weather tools — nothing is made up.</p>
+            </div>
+            <div class="welcome-art" aria-hidden="true">
+              <svg viewBox="0 0 120 120" fill="none" stroke="currentColor">
+                <circle cx="60" cy="60" r="52" stroke-width="1"/>
+                <circle cx="60" cy="60" r="37" stroke-width="1" stroke-dasharray="2 5"/>
+                <circle cx="60" cy="60" r="3.5" fill="currentColor" stroke="none"/>
+                <path d="M60 8v12M60 100v12M8 60h12M100 60h12" stroke-width="1.4"/>
+                <path d="M60 60 82 38" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M60 60 38 82" stroke-width="1" stroke-dasharray="3 4"/>
+                <text x="60" y="6" text-anchor="middle" font-size="7" fill="currentColor" stroke="none" font-family="monospace">N</text>
+                <text x="60" y="119" text-anchor="middle" font-size="7" fill="currentColor" stroke="none" font-family="monospace">S</text>
+                <text x="3" y="63" font-size="7" fill="currentColor" stroke="none" font-family="monospace">W</text>
+                <text x="110" y="63" font-size="7" fill="currentColor" stroke="none" font-family="monospace">E</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="alert alert-error" id="weather-error" role="alert" hidden></div>
+
+          <article class="card current-card" id="current-card" hidden></article>
+          <div class="metrics-grid" id="metrics-grid" hidden></div>
+
+          <article class="card forecast-card" id="forecast-card" hidden>
+            <div class="card-head">
+              <h3>Forecast</h3>
+              <div class="forecast-controls">
+                <span class="muted" id="forecast-subtitle"></span>
+                <select id="forecast-days" aria-label="Forecast duration">
+                  <option value="1">1 day</option>
+                  <option value="3">3 days</option>
+                  <option value="5">5 days</option>
+                  <option value="7" selected>7 days</option>
+                </select>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <svg id="forecast-chart" role="img" aria-label="Forecast temperature chart"></svg>
+            </div>
+            <div class="table-wrap" id="forecast-table"></div>
+          </article>
+
+          <article class="card comparison-card" id="comparison-card" hidden>
+            <div class="card-head">
+              <h3>City comparison</h3>
+              <span class="muted">Live current conditions</span>
+            </div>
+            <div class="table-wrap" id="comparison-table"></div>
+          </article>
+
+          <article class="card empty-card" id="empty-card">
+            <div class="empty-state">
+              <span class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4">
+                  <circle cx="32" cy="32" r="26" stroke-dasharray="3 5"/>
+                  <path d="M32 18c6 5 9 9 9 13a9 9 0 0 1-18 0c0-4 3-8 9-13z"/>
+                </svg>
+              </span>
+              <h3>No city selected yet</h3>
+              <p>Search for a city to read the current conditions, or ask the desk something like “Compare Kathmandu and Pokhara”.</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- ── Chat column ─────────────────────────────────── -->
+        <section class="chat-column card" aria-label="Chat assistant">
+          <div class="chat-head">
+            <div>
+              <h3>Weather desk <span class="live-dot" aria-hidden="true"></span></h3>
+              <p class="muted" id="chat-session-label">New conversation</p>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+
+          <div class="suggestions" id="suggestions" aria-label="Suggested questions">
+            <button type="button" class="chip" data-prompt="Show Kathmandu weather.">Show Kathmandu weather</button>
+            <button type="button" class="chip" data-prompt="Compare Kathmandu and Pokhara.">Compare Kathmandu + Pokhara</button>
+            <button type="button" class="chip" data-prompt="Which city is hottest?">Which city is hottest?</button>
+            <button type="button" class="chip" data-prompt="Show tomorrow's forecast in Delhi.">Tomorrow in Delhi</button>
+            <button type="button" class="chip" data-prompt="Compare weather in Kathmandu, Pokhara, Delhi, London and Tokyo.">Compare five cities</button>
+            <button type="button" class="chip" data-prompt="Which cities have rain in the forecast?">Which cities have rain?</button>
+          </div>
+
+          <form class="chat-form" id="chat-form">
+            <textarea id="chat-input" rows="1" maxlength="4000" placeholder="Ask about weather in any city…" aria-label="Message"></textarea>
+            <button class="btn btn-primary send-btn" id="send-btn" type="submit" aria-label="Send message">→</button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="/static/script.js"></script>
+</body>
+</html>
