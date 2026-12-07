@@ -17,6 +17,7 @@ Requires a .env file next to this script with:
 """
 
 import os
+from datetime import datetime
 
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
@@ -30,9 +31,10 @@ load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 # Initialize database
 init_db()
 
-# OpenRouter API client (same config as the Flask app)
+# OpenRouter API client (same config as the Flask app).
+# "not-set" placeholder so non-LLM tools still work when no key is configured.
 client = OpenAI(
-    api_key=os.getenv("OPENAI_API_KEY"),
+    api_key=os.getenv("OPENAI_API_KEY") or "not-set",
     base_url=os.getenv(
         "OPENAI_BASE_URL",
         "https://openrouter.ai/api/v1"
@@ -98,6 +100,12 @@ def chat(message: str) -> str:
     save_message("assistant", answer)
 
     return answer
+
+
+@mcp.tool()
+def get_current_time() -> str:
+    """Return the current server date and time (ISO 8601)."""
+    return datetime.now().isoformat(timespec="seconds")
 
 
 @mcp.tool()
